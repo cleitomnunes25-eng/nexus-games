@@ -71,6 +71,36 @@ footer{max-width:960px;margin:0 auto;padding:0 20px 28px;color:var(--mute);font-
 #toast.show{opacity:1;translate:-50% 0}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}body::before{animation:none}}
+
+/* Polimento visual: neon, profundidade e microinterações */
+:root{--glow:0 0 24px #28e7ff24}
+body{background-image:radial-gradient(ellipse at 50% -15%,#163b55 0,transparent 48%),linear-gradient(145deg,#070a14,#0b1223 55%,#080b16)}
+body::before{opacity:.75;background-size:48px 48px,48px 48px,48px 48px}
+header{position:relative}
+header .logo{text-shadow:0 0 26px #28e7ff35}
+.grid{perspective:1000px}
+.card{isolation:isolate;box-shadow:0 8px 22px #0004,inset 0 1px #ffffff0b;backdrop-filter:blur(8px);transform:translateZ(0)}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 15%,#ffffff0b 48%,transparent 72%);transform:translateX(-130%);transition:transform .65s ease}
+.card:hover::after{transform:translateX(130%)}
+.card:hover{box-shadow:0 16px 38px -12px var(--a),0 0 0 1px var(--a),inset 0 1px #ffffff20}
+.card .ic{box-shadow:inset 0 1px #ffffff22,0 5px 18px #0004;transition:transform .25s,filter .25s}
+.card:hover .ic{transform:translateY(-3px) rotate(-5deg) scale(1.08);filter:drop-shadow(0 0 10px var(--a))}
+.card h2{letter-spacing:.01em}
+.play{font-weight:800;text-shadow:0 0 12px currentColor}
+#gameScreen{animation:screenEnter .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes screenEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.game-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#17223b,#0c1325 70%);border-color:#ffffff25;box-shadow:0 18px 55px #0008,inset 0 1px #ffffff12}
+.game-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#28e7ff09,transparent 35%,#ff3d9a08);animation:panelGlow 7s ease-in-out infinite alternate}
+@keyframes panelGlow{to{opacity:.35;transform:translateX(3%)}}
+#gameCanvas{position:relative;box-shadow:0 10px 35px #0008,inset 0 0 35px #28e7ff12; background:radial-gradient(ellipse at 50% 0,#182b48,#080d1d 75%);border-color:#ffffff30}
+.game-controls button,.game-head button{position:relative;overflow:hidden;box-shadow:0 5px 16px #0005,inset 0 1px #ffffff1c;transition:transform .18s,box-shadow .18s,background .18s}
+.game-controls button:hover,.game-head button:hover{transform:translateY(-2px);box-shadow:0 8px 22px #28e7ff26,inset 0 1px #ffffff28;background:#18334c}
+.game-controls button:active,.game-head button:active{transform:scale(.96)}
+#gameTitle{text-shadow:0 0 22px #28e7ff2b}
+#gameMessage{padding:7px 10px;border-radius:8px;background:#28e7ff0a}
+#toast{backdrop-filter:blur(12px);box-shadow:0 8px 28px #0008}
+@media(prefers-reduced-motion:reduce){.card::after,.card .ic{transition:none}}
+
 </style>
 </head>
 <body>
@@ -238,10 +268,20 @@ function setScore(n){score=n;scoreEl.textContent='Pontos: '+score}
 function say(s){msg.textContent=s}
 function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;controls.appendChild(b);return b}
 function stop(){clearInterval(interval);cancelAnimationFrame(raf);interval=null;raf=null}
-function base(bg='#080d1d'){ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)}
-function text(s,x,y,size=28,color='#e9edff'){ctx.fillStyle=color;ctx.font=`700 ${size}px system-ui`;ctx.textAlign='center';ctx.fillText(s,x,y)}
-function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+const bgStars=Array.from({length:34},(_,i)=>({x:(i*137.5)%W,y:(i*71.3)%H,r:1+(i%3)*.45,p:i*.7}));
+function base(bg='#080d1d'){
+ const tm=performance.now()*.001;
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#14233d');g.addColorStop(.52,bg);g.addColorStop(1,'#080b18');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.strokeStyle='#7beaff0c';ctx.lineWidth=1;
+ for(let x=0;x<=W;x+=48){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let y=0;y<=H;y+=48){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ for(const s of bgStars){const a=.22+.35*(.5+.5*Math.sin(tm*1.6+s.p));ctx.globalAlpha=a;ctx.fillStyle='#b9f5ff';ctx.beginPath();ctx.arc(s.x,s.y+Math.sin(tm+s.p)*5,s.r,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1;const v=ctx.createRadialGradient(W/2,H/2,80,W/2,H/2,430);v.addColorStop(0,'transparent');v.addColorStop(1,'#02040b99');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);ctx.restore();
+}
+function text(s,x,y,size=28,color='#e9edff'){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=13;ctx.fillStyle=color;ctx.font=`700 ${size}px system-ui`;ctx.textAlign='center';ctx.fillText(s,x,y);ctx.restore()}
+function rect(x,y,w,h,c){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=10;ctx.fillStyle=c;ctx.fillRect(x,y,w,h);ctx.restore()}
+function circle(x,y,r,c){ctx.save();ctx.shadowColor=c;ctx.shadowBlur=18;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore()}
 function startGame(id){
  stop();current=id;score=0;turn=0;started=true;gameState={};setScore(0);
  header.classList.add('hidden');grid.classList.add('hidden');footer.classList.add('hidden');screen.style.display='block';
