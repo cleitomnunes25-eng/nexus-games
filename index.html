@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXUS GAMES: demo de visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{--void:#080b16;--panel:#111729;--ink:#e9edff;--mute:#9aa4cf;--cy:#28e7ff;--mg:#ff3d9a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--void:#080b16;--panel:#111729;--ink:#e9edff;--mute:#9aa4cf}}
+:root[data-theme="dark"]{--void:#080b16;--panel:#111729;--ink:#e9edff;--mute:#9aa4cf}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--void);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 45% at 20% 0,#28e7ff1f,transparent 70%),linear-gradient(#28e7ff14 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#28e7ff14 1px,transparent 1px) 0 0/48px 48px;animation:drift 30s linear infinite}
+@keyframes drift{to{background-position:0 0,0 48px,48px 0}}
+.disp{font-family:"Chakra Petch","Segoe UI",system-ui,sans-serif;font-weight:700}
+
+/* Abertura: logo com glitch + barra de progresso */
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:20px;background:var(--void);animation:out .5s 1.6s forwards}
+.bar{width:200px;height:3px;background:#ffffff1a;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mg));transform-origin:left;animation:fill 1.5s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes out{to{opacity:0;visibility:hidden}}
+.logo{position:relative;margin:0;white-space:nowrap;font-size:clamp(34px,10.5vw,60px);line-height:1;letter-spacing:.02em}
+.logo b{color:var(--cy);font-weight:inherit}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0}
+.glitch::before{color:var(--cy);translate:-3px 0;animation:gl 1.6s steps(1) 2}
+.glitch::after{color:var(--mg);translate:3px 0;animation:gl 1.6s steps(1) 2 reverse}
+@keyframes gl{0%,100%{clip-path:inset(0 0 100% 0)}20%{clip-path:inset(12% 0 58% 0)}40%{clip-path:inset(64% 0 6% 0)}60%{clip-path:inset(34% 0 38% 0)}80%{clip-path:inset(78% 0 4% 0)}}
+
+/* Página */
+header{max-width:960px;margin:0 auto;padding:36px 20px 22px;animation:rise .7s 1.75s backwards}
+header p{margin:10px 0 0;color:var(--mute);max-width:34ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:960px;margin:0 auto;padding:8px 20px 28px}
+.card{--mx:50%;--my:50%;position:relative;display:flex;flex-direction:column;color:inherit;text-decoration:none;cursor:pointer;padding:14px 14px 12px;background:var(--panel);border:1px solid #ffffff14;border-top:3px solid var(--a);border-radius:6px;overflow:hidden;transition:translate .2s,box-shadow .25s,scale .12s}
+.js .card:not(.in){opacity:1}
+.card.in{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(180px circle at var(--mx) var(--my),#ffffff1f,transparent 65%);opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover,.card:focus-visible{translate:0 -5px;box-shadow:0 12px 36px -10px var(--a),0 0 0 1px var(--a);outline:none}
+.card:hover::before{opacity:1}
+.card:active{scale:.97}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.ic{display:grid;place-items:center;width:46px;height:46px;font-size:24px;background:#ffffff12;background:color-mix(in srgb,var(--a) 18%,transparent);border-radius:6px}
+.tag{font-size:11px;color:var(--a);border:1px solid #ffffff33;border:1px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:99px;padding:2px 8px}
+.card h2{margin:0 0 4px;font-size:16px;line-height:1.25}
+.card p{flex:1;margin:0 0 12px;color:var(--mute);font-size:13px;line-height:1.4}
+.foot{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:12px}
+.play{color:var(--a);font-size:14px}
+@keyframes rise{from{opacity:0;translate:0 24px}}
+footer{max-width:960px;margin:0 auto;padding:0 20px 28px;color:var(--mute);font-size:12px}
+#gameScreen{display:none;max-width:960px;margin:0 auto;padding:12px 20px 40px}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.game-head h2{margin:0;font-size:clamp(22px,5vw,32px)}
+.game-panel{background:var(--panel);border:1px solid #ffffff20;border-radius:12px;padding:16px;box-shadow:0 12px 40px #0005}
+#gameCanvas{display:block;width:100%;max-width:720px;height:auto;aspect-ratio:16/10;margin:10px auto;border:1px solid #ffffff22;border-radius:8px;background:#080d1d;touch-action:manipulation}
+.game-info{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.game-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.game-controls button,.game-head button{border:1px solid #28e7ff66;background:#12263a;color:var(--ink);border-radius:8px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.game-controls button:active,.game-head button:active{transform:scale(.96)}
+#gameMessage{text-align:center;min-height:28px;color:var(--cy);font-weight:700;margin:8px 0}
+#grid.hidden,header.hidden,footer.hidden{display:none}
+@media(max-width:520px){.game-panel{padding:10px}.game-head{align-items:flex-start}.game-head button{padding:9px 12px}}
+
+/* Transição ao abrir um jogo */
+#warp{position:fixed;left:0;top:0;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,var(--mg),#6b4cff);z-index:40;pointer-events:none;opacity:0}
+#warp.on{animation:warp 1.5s ease-in forwards}
+@keyframes warp{0%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}45%{opacity:1;transform:translate(var(--x),var(--y)) scale(180)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(180)}}
+#toast{position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px));z-index:60;translate:-50% 16px;padding:10px 18px;border:1px solid var(--cy);border-radius:999px;background:#000b;font-size:14px;white-space:nowrap;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1;translate:-50% 0}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}body::before{animation:none}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="logo disp glitch" data-t="NEXUS GAMES">NEXUS GAMES</div><div class="bar"><i></i></div></div>
+
+<header>
+  <h1 class="logo disp">NEXUS <b>GAMES</b></h1>
+  <p>20 jogos direto no navegador. Escolha um e entre na hora.</p>
+</header>
+
+<main class="grid" id="grid"><a class="card in" href="#jogo-1" style="--a:#ff9a3c">
+      <div class="top"><span class="ic">🏎️</span><span class="tag">Arcade</span></div>
+      <h2 class="disp">Turbo Racer</h2><p>Desvie dos obstáculos e sobreviva na pista.</p>
+      <div class="foot"><span>Corrida</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-2" style="--a:#8f7bff">
+      <div class="top"><span class="ic">🗡️</span><span class="tag">Aventura</span></div>
+      <h2 class="disp">Pixel Quest</h2><p>Pule obstáculos e colete cristais no caminho.</p>
+      <div class="foot"><span>Aventura</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-3" style="--a:#3ddc84">
+      <div class="top"><span class="ic">⚽</span><span class="tag">Desafio</span></div>
+      <h2 class="disp">Pênalti Pro</h2><p>Escolha o canto e tente marcar um golaço.</p>
+      <div class="foot"><span>Futebol</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-4" style="--a:#28c7e8">
+      <div class="top"><span class="ic">🧱</span><span class="tag">Criativo</span></div>
+      <h2 class="disp">Block Builder</h2><p>Construa sua própria estrutura bloco por bloco.</p>
+      <div class="foot"><span>Construção</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-5" style="--a:#ff9a3c">
+      <div class="top"><span class="ic">🏁</span><span class="tag">Rápido</span></div>
+      <h2 class="disp">Neon Drift</h2><p>Teste seus reflexos em uma pista sem fim.</p>
+      <div class="foot"><span>Corrida</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-6" style="--a:#8f7bff">
+      <div class="top"><span class="ic">🪂</span><span class="tag">Plataforma</span></div>
+      <h2 class="disp">Sky Jumper</h2><p>Salte cada vez mais alto e faça pontos.</p>
+      <div class="foot"><span>Aventura</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-7" style="--a:#3ddc84">
+      <div class="top"><span class="ic">🏀</span><span class="tag">Esporte</span></div>
+      <h2 class="disp">Cesta Relâmpago</h2><p>Precisão e timing para acertar o alvo.</p>
+      <div class="foot"><span>Esportes</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-8" style="--a:#ff4d8d">
+      <div class="top"><span class="ic">🧩</span><span class="tag">Mente</span></div>
+      <h2 class="disp">Color Match</h2><p>Encontre combinações e vença o desafio.</p>
+      <div class="foot"><span>Puzzle</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-9" style="--a:#28c7e8">
+      <div class="top"><span class="ic">⛏️</span><span class="tag">Mineração</span></div>
+      <h2 class="disp">Mina de Cristais</h2><p>Minere blocos, junte cristais e ouro em 60 segundos.</p>
+      <div class="foot"><span>Mineração</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-10" style="--a:#ff9a3c">
+      <div class="top"><span class="ic">⏱️</span><span class="tag">Reflexo</span></div>
+      <h2 class="disp">Parada Perfeita</h2><p>Pare o marcador no centro da zona verde.</p>
+      <div class="foot"><span>Corrida</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-11" style="--a:#8f7bff">
+      <div class="top"><span class="ic">🪙</span><span class="tag">Ação</span></div>
+      <h2 class="disp">Caça às Moedas</h2><p>Pegue as moedas e fuja dos inimigos por 30 segundos.</p>
+      <div class="foot"><span>Aventura</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-12" style="--a:#3ddc84">
+      <div class="top"><span class="ic">🦶</span><span class="tag">Habilidade</span></div>
+      <h2 class="disp">Embaixadinha</h2><p>Mantenha a bola no ar com o pé certo na hora certa.</p>
+      <div class="foot"><span>Futebol</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-13" style="--a:#28c7e8">
+      <div class="top"><span class="ic">🏗️</span><span class="tag">Empilhe</span></div>
+      <h2 class="disp">Torre de Blocos</h2><p>Solte os blocos bem alinhados para subir a torre.</p>
+      <div class="foot"><span>Construção</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-14" style="--a:#ff4d8d">
+      <div class="top"><span class="ic">🃏</span><span class="tag">Memória</span></div>
+      <h2 class="disp">Memória de Cartas</h2><p>Vire duas cartas e encontre todos os pares.</p>
+      <div class="foot"><span>Memória</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-15" style="--a:#ff4d8d">
+      <div class="top"><span class="ic">🎨</span><span class="tag">Simon</span></div>
+      <h2 class="disp">Sequência de Cores</h2><p>Repita a sequência de cores, que fica maior a cada rodada.</p>
+      <div class="foot"><span>Memória</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-16" style="--a:#ff9a3c">
+      <div class="top"><span class="ic">🛣️</span><span class="tag">Estrada</span></div>
+      <h2 class="disp">Drift de Curvas</h2><p>Mantenha o carro dentro da estrada sinuosa.</p>
+      <div class="foot"><span>Corrida</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-17" style="--a:#8f7bff">
+      <div class="top"><span class="ic">🏰</span><span class="tag">Defesa</span></div>
+      <h2 class="disp">Defesa do Castelo</h2><p>Toque nos inimigos antes que cheguem ao castelo.</p>
+      <div class="foot"><span>Aventura</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-18" style="--a:#3ddc84">
+      <div class="top"><span class="ic">🧤</span><span class="tag">Goleiro</span></div>
+      <h2 class="disp">Defesa do Goleiro</h2><p>Pegue a bola no canto certo antes que ela entre.</p>
+      <div class="foot"><span>Futebol</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-19" style="--a:#28c7e8">
+      <div class="top"><span class="ic">🌻</span><span class="tag">Criativo</span></div>
+      <h2 class="disp">Jardim de Pixels</h2><p>Plante, espere desabrochar e colha as flores.</p>
+      <div class="foot"><span>Construção</span><span class="play disp">Jogar</span></div>
+    </a>
+<a class="card in" href="#jogo-20" style="--a:#ff4d8d">
+      <div class="top"><span class="ic">🔢</span><span class="tag">Lógica</span></div>
+      <h2 class="disp">Desliza-Peça</h2><p>Organize os números de 1 a 8 deslizando as peças.</p>
+      <div class="foot"><span>Puzzle</span><span class="play disp">Jogar</span></div>
+    </a></main>
+
+<section id="gameScreen" aria-live="polite">
+  <div class="game-head">
+    <div><div class="tag">NEXUS ARCADE</div><h2 class="disp" id="gameTitle">Jogo</h2></div>
+    <button id="backBtn" type="button">← Menu</button>
+  </div>
+  <div class="game-panel">
+    <div class="game-info"><span id="gameGoal">Objetivo do jogo</span><strong id="gameScore">Pontos: 0</strong></div>
+    <canvas id="gameCanvas" width="720" height="450" aria-label="Área do jogo"></canvas>
+    <div id="gameMessage">Toque em começar para jogar.</div>
+    <div class="game-controls" id="gameControls"></div>
+  </div>
+</section>
+
+<footer>20 minijogos para jogar direto no navegador. Seu progresso é local neste dispositivo.</footer>
+
+<div id="warp"></div>
+<div id="toast" role="status"></div>
+
+
+<script>
+const G=[
+['🏎️','Turbo Racer','Desvie dos obstáculos e sobreviva na pista.','Corrida','Arcade'],
+['🗡️','Pixel Quest','Pule obstáculos e colete cristais no caminho.','Aventura','Aventura'],
+['⚽','Pênalti Pro','Escolha o canto e tente marcar um golaço.','Futebol','Desafio'],
+['🧱','Block Builder','Construa sua própria estrutura bloco por bloco.','Construção','Criativo'],
+['🏁','Neon Drift','Teste seus reflexos em uma pista sem fim.','Corrida','Rápido'],
+['🪂','Sky Jumper','Salte cada vez mais alto e faça pontos.','Aventura','Plataforma'],
+['🏀','Cesta Relâmpago','Precisão e timing para acertar o alvo.','Esportes','Esporte'],
+['🧩','Color Match','Encontre combinações e vença o desafio.','Puzzle','Mente'],
+['⛏️','Mina de Cristais','Minere blocos, junte cristais e ouro em 60 segundos.','Mineração','Mineração'],
+['⏱️','Parada Perfeita','Pare o marcador no centro da zona verde.','Corrida','Reflexo'],
+['🪙','Caça às Moedas','Pegue as moedas e fuja dos inimigos por 30 segundos.','Aventura','Ação'],
+['🦶','Embaixadinha','Mantenha a bola no ar com o pé certo na hora certa.','Futebol','Habilidade'],
+['🏗️','Torre de Blocos','Solte os blocos bem alinhados para subir a torre.','Construção','Empilhe'],
+['🃏','Memória de Cartas','Vire duas cartas e encontre todos os pares.','Memória','Memória'],
+['🎨','Sequência de Cores','Repita a sequência de cores, que fica maior a cada rodada.','Memória','Simon'],
+['🛣️','Drift de Curvas','Mantenha o carro dentro da estrada sinuosa.','Corrida','Estrada'],
+['🏰','Defesa do Castelo','Toque nos inimigos antes que cheguem ao castelo.','Aventura','Defesa'],
+['🧤','Defesa do Goleiro','Pegue a bola no canto certo antes que ela entre.','Futebol','Goleiro'],
+['🌻','Jardim de Pixels','Plante, espere desabrochar e colha as flores.','Construção','Criativo'],
+['🔢','Desliza-Peça','Organize os números de 1 a 8 deslizando as peças.','Puzzle','Lógica']
+];
+const A={Corrida:'#ff9a3c',Aventura:'#8f7bff',Futebol:'#3ddc84',Esportes:'#3ddc84',Construção:'#28c7e8',Mineração:'#28c7e8',Memória:'#ff4d8d',Puzzle:'#ff4d8d'};
+const grid=document.getElementById('grid'),w=document.getElementById('warp'),t=document.getElementById('toast');
+const screen=document.getElementById('gameScreen'),canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+const title=document.getElementById('gameTitle'),goal=document.getElementById('gameGoal'),scoreEl=document.getElementById('gameScore'),msg=document.getElementById('gameMessage'),controls=document.getElementById('gameControls');
+const header=document.querySelector('header'),footer=document.querySelector('footer');
+
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});grid.querySelectorAll('.card').forEach(c=>io.observe(c));}
+grid.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+let current=-1,score=0,turn=0,interval=null,raf=null,started=false,gameState={};
+const W=720,H=450,colors=['#28e7ff','#ff3d9a','#8f7bff','#3ddc84'];
+function setScore(n){score=n;scoreEl.textContent='Pontos: '+score}
+function say(s){msg.textContent=s}
+function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;controls.appendChild(b);return b}
+function stop(){clearInterval(interval);cancelAnimationFrame(raf);interval=null;raf=null}
+function base(bg='#080d1d'){ctx.fillStyle=bg;ctx.fillRect(0,0,W,H)}
+function text(s,x,y,size=28,color='#e9edff'){ctx.fillStyle=color;ctx.font=`700 ${size}px system-ui`;ctx.textAlign='center';ctx.fillText(s,x,y)}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function startGame(id){
+ stop();current=id;score=0;turn=0;started=true;gameState={};setScore(0);
+ header.classList.add('hidden');grid.classList.add('hidden');footer.classList.add('hidden');screen.style.display='block';
+ title.textContent=G[id][1];goal.textContent=G[id][2];controls.innerHTML='';say('Boa sorte!');base();
+ const simpleStart=fn=>button('Começar',()=>{controls.innerHTML='';fn()});
+ const finish=s=>{stop();started=false;say(s+' Toque em jogar novamente para tentar outra vez.');button('Jogar novamente',()=>startGame(id));};
+ const timer=(secs,fn)=>{let left=secs;say('Tempo: '+left+'s');interval=setInterval(()=>{left--;say('Tempo: '+left+'s');if(left<=0){stop();fn()}},1000)};
+ const drawTarget=(x,y,r,c,label)=>{circle(x,y,r,c);text(label,x,y+8,22,'#08101c')};
+ const clickCanvas=fn=>{canvas.onclick=e=>{const r=canvas.getBoundingClientRect();fn((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)}};
+ canvas.onclick=null;
+ // 1 Turbo Racer: steer left/right and avoid traffic
+ if(id===0||id===4||id===15){
+  gameState.x=360;gameState.obs=[];gameState.t=0;let lane=id===15?'curve':'straight';
+  const steer=d=>{gameState.x=Math.max(130,Math.min(590,gameState.x+d));};
+  button('◀ Esquerda',()=>steer(-70));button('Direita ▶',()=>steer(70));
+  simpleStart(()=>{let last=0;function frame(ts){if(!started)return;let dt=Math.min(40,ts-(last||ts));last=ts;gameState.t+=dt; if(Math.random()<.025)gameState.obs.push({x:150+Math.random()*420,y:-30});gameState.obs.forEach(o=>o.y+=dt*.22);gameState.obs=gameState.obs.filter(o=>o.y<490);base();rect(95,0,530,H,'#101b32');for(let y=0;y<H;y+=50)rect(357,y+(gameState.t*.15)%50,6,25,'#ffffff55');if(lane==='curve'){for(let y=0;y<H;y+=4){let x=360+Math.sin((y+gameState.t*.3)/90)*65;rect(x,y,4,4,'#ff9a3c')}}rect(gameState.x-22,365,44,62,'#28e7ff');text('▲',gameState.x,408,30,'#07111b');gameState.obs.forEach(o=>rect(o.x-20,o.y,40,55,'#ff3d9a'));if(gameState.obs.some(o=>Math.abs(o.x-gameState.x)<40&&o.y>320&&o.y<425)){finish('Bateu! Pontuação: '+score);return}setScore(Math.floor(gameState.t/100));raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);timer(35,()=>finish('Corrida concluída! Pontuação: '+score))});
+  say('Use os botões para desviar dos carros.');return;
+ }
+ // 2 Pixel Quest / 6 Sky Jumper: jump over obstacles
+ if(id===1||id===5){
+  gameState.y=350;gameState.v=0;gameState.obs=[];let jump=()=>{if(gameState.y>=349)gameState.v=-13};button('PULAR ⬆',jump);
+  simpleStart(()=>{let last=0;function frame(ts){if(!started)return;let dt=Math.min(40,ts-(last||ts));last=ts;gameState.v+=.55;gameState.y+=gameState.v;if(gameState.y>350){gameState.y=350;gameState.v=0}if(Math.random()<.025)gameState.obs.push({x:740,y:350});gameState.obs.forEach(o=>o.x-=dt*.3);gameState.obs=gameState.obs.filter(o=>o.x>-30);base();rect(0,390,720,60,'#172b3d');rect(90,gameState.y,38,40,'#28e7ff');gameState.obs.forEach(o=>rect(o.x,365,28,25,'#ff3d9a'));if(gameState.obs.some(o=>o.x<130&&o.x>80&&gameState.y>320)){finish('Fim de jogo! Pontuação: '+score);return}setScore(Math.floor(ts/100));raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);timer(35,()=>finish('Você chegou ao final! Pontos: '+score))});
+  canvas.onclick=jump;say('Pule os obstáculos!');return;
+ }
+ // 3 penalty and 18 goalkeeper
+ if(id===2||id===17){
+  const choices=['ESQUERDA','CENTRO','DIREITA'];let target=Math.floor(Math.random()*3);
+  choices.forEach((c,i)=>button(c,()=>{if(!started)return;let good=id===2?i!==target:i===target;if(good){setScore(score+1);say(id===2?'GOOOL! Escolha certa!':'DEFESA! Você pegou!')}else say(id===2?'O goleiro defendeu!':'Gol do adversário!');target=Math.floor(Math.random()*3);if(score>=4)finish('Vitória!');}));
+  simpleStart(()=>{base();text(id===2?'⚽ COBRANÇA DE PÊNALTI':'🧤 DEFENDA O GOL',360,130,34);text('Escolha um dos três lados',360,220,24,'#28e7ff');timer(30,()=>finish('Fim da partida.'))});
+  say('Acerte o lado certo para marcar/defender.');return;
+ }
+ // 4 block builder
+ if(id===3||id===12){
+  gameState.blocks=0;gameState.x=250;simpleStart(()=>{function paint(){base();rect(0,390,720,60,'#14253a');for(let i=0;i<gameState.blocks;i++)rect(300,370-i*32,120,30,colors[i%4]);rect(gameState.x,340-gameState.blocks*32,120,30,colors[gameState.blocks%4]);text('Toque para posicionar o bloco',360,70,24);setScore(gameState.blocks)}paint();clickCanvas(()=>{gameState.blocks++;if(gameState.blocks>=10){finish('Construção concluída!');return}paint()})});
+  say('Toque na área para empilhar blocos até chegar a 10.');return;
+ }
+ // 7 basketball
+ if(id===6){simpleStart(()=>{base();circle(360,115,45,'#ff9a3c');rect(320,165,80,8,'#fff');text('Toque na bola para arremessar',360,260,25);clickCanvas((x,y)=>{if(y<220){setScore(score+1);say('Cesta!');circle(360,115,45,'#ff9a3c')}else say('Mire na bola!');if(score>=5)finish('Você fez 5 cestas!')});timer(25,()=>finish('Partida encerrada.'))});say('Acerte a bola para fazer cestas.');return}
+ // 8 color match
+ if(id===7){let target=Math.floor(Math.random()*4);function round(){base();text('ENCONTRE ESTA COR',360,85,28);rect(310,120,100,70,colors[target]);colors.forEach((c,i)=>{rect(100+i*135,280,90,90,c);});clickCanvas((x,y)=>{if(y>250){let i=Math.floor((x-100)/135);if(i>=0&&i<4&&i===target){setScore(score+1);target=Math.floor(Math.random()*4);say('Acertou!');round()}else say('Tente outra cor!')}if(score>=8)finish('Você venceu!')})}simpleStart(round);say('Toque na cor igual à amostra.');return}
+ // 9 mining
+ if(id===8){simpleStart(()=>{let left=30;base();text('MINA DE CRISTAIS',360,90,30);for(let i=0;i<12;i++){let x=90+(i%4)*180,y=150+Math.floor(i/4)*90;rect(x,y,70,65,colors[i%4]);text('✦',x+35,y+42,30)}clickCanvas((x,y)=>{if(y>130){setScore(score+1);circle(x,y,18,'#ffdf5e');say('Cristal coletado!');if(score>=12)finish('Mina explorada!')}});timer(30,()=>finish('Tempo encerrado. Cristais: '+score))});say('Toque nos blocos para minerar cristais.');return}
+ // 10 perfect stop
+ if(id===9){let pos=0,dir=1,running=false;simpleStart(()=>{running=true;function frame(){if(!started||!running)return;pos+=dir*4;if(pos>650||pos<70)dir*=-1;base();rect(260,170,200,70,'#3ddc8466');rect(pos-5,145,10,120,'#ff3d9a');text('PARE NA ÁREA VERDE',360,90,28);raf=requestAnimationFrame(frame)}frame();button('PARAR!',()=>{running=false;cancelAnimationFrame(raf);if(pos>260&&pos<460){setScore(score+1);say('Perfeito!');if(score>=4)finish('Reflexos incríveis!')}else say('Quase! Tente novamente.');button('Tentar de novo',()=>startGame(9))})});say('Pare o marcador dentro da área verde.');return}
+ // 11 coin chase
+ if(id===10){simpleStart(()=>{let x=360,y=220;function paint(){base();circle(x,y,22,'#28e7ff');let cx=100+Math.random()*520,cy=80+Math.random()*290;circle(cx,cy,13,'#ffdf5e');text('Toque no círculo azul para mover e pegar moedas',360,35,18);clickCanvas((px,py)=>{x=px;y=py;setScore(score+1);paint();if(score>=12)finish('Você coletou as moedas!')})}paint();timer(30,()=>finish('Tempo acabou.'))});say('Toque em diferentes pontos para coletar moedas.');return}
+ // 12 keepy uppy
+ if(id===11){let y=220,v=0;simpleStart(()=>{function paint(){base();circle(360,y,28,'#ff9a3c');text('TOQUE PARA IMPULSIONAR A BOLA',360,80,24);clickCanvas(()=>{v=-9;setScore(score+1);say('Boa!')})}let last=0;function frame(ts){if(!started)return;let dt=Math.min(40,ts-(last||ts));last=ts;v+=.3;y+=v;if(y>420){finish('A bola caiu! Toques: '+score);return}if(y<25){y=25;v=2}paint();raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)});say('Toque para manter a bola no ar.');return}
+ // 14 memory cards
+ if(id===13){let vals=['★','◆','●','▲','✦','♥','☀','♫'];let deck=[...vals,...vals].sort(()=>Math.random()-.5),open=[],matched=[];function paint(){base();deck.forEach((v,i)=>{let x=95+(i%4)*140,y=60+Math.floor(i/4)*165;rect(x,y,110,125,matched.includes(i)?'#244b4a':'#1b2b48');text(open.includes(i)||matched.includes(i)?v:'?',x+55,y+80,38,colors[i%4])});clickCanvas((x,y)=>{let col=Math.floor((x-95)/140),row=Math.floor((y-60)/165),i=row*4+col;if(col<0||col>3||row<0||row>1||open.includes(i)||matched.includes(i))return;open.push(i);if(open.length===2){if(deck[open[0]]===deck[open[1]]){matched.push(...open);setScore(score+1);open=[];if(matched.length===16){finish('Todos os pares encontrados!');return}}else{let pair=[...open];setTimeout(()=>{open=open.filter(n=>!pair.includes(n));paint()},650)}}paint()})}simpleStart(paint);say('Encontre os 8 pares.');return}
+ // 15 sequence colors
+ if(id===14){let seq=[],step=0;function next(){seq.push(Math.floor(Math.random()*4));step=0;paint()}function paint(){base();text('REPITA A SEQUÊNCIA',360,65,28);colors.forEach((c,i)=>{circle(180+(i%2)*360,170+Math.floor(i/2)*160,65,c);});clickCanvas((x,y)=>{let col=x<360?0:1,row=y<250?0:1,i=row*2+col;if(seq[step]===i){step++;if(step===seq.length){setScore(score+1);if(score>=6){finish('Sequência completa!');return}say('Correto! Próxima rodada.');setTimeout(next,500)}}else{say('Sequência incorreta.');seq=[];step=0;setTimeout(next,700)}})}simpleStart(next);say('Observe e repita a sequência tocando nas cores.');return}
+ // 16 castle defense
+ if(id===16){let enemies=[];simpleStart(()=>{let last=0;function frame(ts){if(!started)return;let dt=Math.min(40,ts-(last||ts));last=ts;if(Math.random()<.025)enemies.push({x:Math.random()*650+30,y:-20});enemies.forEach(e=>e.y+=dt*.12);base();rect(280,350,160,80,'#8f7bff');text('CASTELO',360,400,22);enemies.forEach(e=>circle(e.x,e.y,18,'#ff3d9a'));enemies=enemies.filter(e=>e.y<470);if(enemies.some(e=>e.y>350)){finish('O castelo foi alcançado! Pontos: '+score);return}setScore(Math.floor(ts/300));raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);clickCanvas((x,y)=>{let idx=enemies.findIndex(e=>Math.hypot(e.x-x,e.y-y)<35);if(idx>=0){enemies.splice(idx,1);setScore(score+1)}});timer(35,()=>finish('Castelo defendido!'))});say('Toque nos inimigos antes que cheguem ao castelo.');return}
+ // 19 garden
+ if(id===18){let planted=[];simpleStart(()=>{base();text('JARDIM DE PIXELS',360,60,28);for(let i=0;i<12;i++){let x=100+(i%4)*175,y=110+Math.floor(i/4)*105;rect(x,y,70,65,'#29442c');text(planted.includes(i)?'🌻':'＋',x+35,y+43,30)}clickCanvas((x,y)=>{let col=Math.floor((x-100)/175),row=Math.floor((y-110)/105),i=row*4+col;if(col>=0&&col<4&&row>=0&&row<3&&!planted.includes(i)){planted.push(i);setScore(planted.length);base();text('JARDIM DE PIXELS',360,60,28);for(let j=0;j<12;j++){let xx=100+(j%4)*175,yy=110+Math.floor(j/4)*105;rect(xx,yy,70,65,'#29442c');text(planted.includes(j)?'🌻':'＋',xx+35,yy+43,30)}if(planted.length===12)finish('Seu jardim floresceu!')}})});say('Toque nos canteiros para plantar flores.');return}
+ // 20 sliding puzzle
+ if(id===19){let a=[1,2,3,4,5,6,7,0,8];function paint(){base();a.forEach((v,i)=>{let x=165+(i%3)*135,y=55+Math.floor(i/3)*115;rect(x,y,110,90,v?'#1b3854':'#0b1425');if(v)text(v,x+55,y+58,32,colors[v%4])});clickCanvas((x,y)=>{let c=Math.floor((x-165)/135),r=Math.floor((y-55)/115),i=r*3+c,z=a.indexOf(0);if(c<0||c>2||r<0||r>2||Math.abs(i%3-z%3)+Math.abs(Math.floor(i/3)-Math.floor(z/3))!==1)return;[a[i],a[z]]=[a[z],a[i]];setScore(score+1);paint();if(a.join(',')==='1,2,3,4,5,6,7,8,0')finish('Quebra-cabeça resolvido em '+score+' movimentos!')})}simpleStart(paint);say('Deslize as peças até ordenar de 1 a 8.');return}
+}
+grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;e.preventDefault();const id=[...grid.children].indexOf(c);startGame(id)});
+document.getElementById('backBtn').onclick=()=>{stop();started=false;screen.style.display='none';header.classList.remove('hidden');grid.classList.remove('hidden');footer.classList.remove('hidden');canvas.onclick=null;window.scrollTo({top:0,behavior:'smooth'})};
+</script>
+</body>
+</html>
